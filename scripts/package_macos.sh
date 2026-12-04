@@ -8,7 +8,7 @@ cd "$ROOT"
 APP_NAME="RustDeck"
 BUNDLE_ID="com.rustdeck.app"
 VERSION="$(awk -F' = ' '/^version = /{gsub(/"/,"",$2); print $2; exit}' Cargo.toml)"
-VERSION="${VERSION:-0.1.1}"
+VERSION="${VERSION:-0.1.0}"
 
 CARGO="${CARGO:-$HOME/.cargo/bin/cargo}"
 if [ ! -x "$CARGO" ]; then

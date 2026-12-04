@@ -7,7 +7,7 @@ cd "$ROOT"
 
 APP_NAME="RustDeck"
 VERSION="$(awk -F' = ' '/^version = /{gsub(/"/,"",$2); print $2; exit}' Cargo.toml)"
-VERSION="${VERSION:-0.1.1}"
+VERSION="${VERSION:-0.1.0}"
 
 APP="dist/${APP_NAME}.app"
 if [ ! -d "$APP" ]; then
