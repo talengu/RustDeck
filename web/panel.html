@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <title>RustDeck</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body data-page="panel">
+  <main class="panel">
+    <header class="status-bar">
+      <div class="status-row">
+        <span class="volume-value" id="volume-value">--%</span>
+        <span class="status-icons">
+          <span class="status-icon" id="mute-icon" title="静音状态">🔊</span>
+          <span class="dot" id="conn-dot" title="连接状态"></span>
+        </span>
+      </div>
+      <div class="now-playing" id="now-playing">—</div>
+    </header>
+
+    <section class="volume-control">
+      <div class="volume-head">
+        <label for="volume-slider">音量</label>
+        <button type="button" class="volume-mute" id="volume-mute" aria-pressed="false" title="切换静音">静音</button>
+      </div>
+      <div class="volume-row">
+        <button type="button" class="volume-step" id="volume-down" aria-label="降低音量">−</button>
+        <input id="volume-slider" type="range" min="0" max="100" step="1" value="40">
+        <button type="button" class="volume-step" id="volume-up" aria-label="提高音量">+</button>
+      </div>
+    </section>
+
+    <section class="button-grid" id="button-grid" aria-label="控制按钮"></section>
+    <p class="widget-hint" id="widget-hint">长按按钮可拖动排序、调整大小或删除</p>
+
+    <section class="trackpad-section" id="trackpad-section" hidden>
+      <div id="trackpad-controls">
+        <label>触控板（拖动移动鼠标，轻点左键）</label>
+        <div class="trackpad" id="trackpad">在此拖动</div>
+        <div class="trackpad-actions">
+          <button type="button" data-pointer="left">左键</button>
+          <button type="button" data-pointer="right">右键</button>
+          <button type="button" data-pointer="double">双击</button>
+          <button type="button" data-scroll="up">滚轮 ↑</button>
+          <button type="button" data-scroll="down">滚轮 ↓</button>
+        </div>
+      </div>
+      <form class="remote-input" id="remote-input-form">
+        <input id="remote-input" type="text" placeholder="远程输入：先点 Mac 上的输入框，再在此输入">
+        <button type="submit">发送</button>
+      </form>
+    </section>
+
+    <footer class="panel-footer">
+      <a href="/settings">设置</a>
+      <span id="platform-label"></span>
+    </footer>
+
+    <div class="widget-toolbar" id="widget-toolbar" hidden role="toolbar" aria-label="按钮编辑">
+      <div class="widget-size-group" role="group" aria-label="按钮大小">
+        <button type="button" data-size="small" title="小">小</button>
+        <button type="button" data-size="medium" title="中">中</button>
+        <button type="button" data-size="large" title="大">大</button>
+      </div>
+      <span class="widget-toolbar-sep"></span>
+      <button type="button" id="widget-edit">编辑</button>
+      <button type="button" id="widget-delete" class="danger">删除</button>
+      <button type="button" id="widget-done" class="primary">完成</button>
+    </div>
+  </main>
+
+  <dialog id="widget-dialog">
+    <form method="dialog" id="widget-form">
+      <h2>编辑按钮</h2>
+      <label class="field">
+        <span>名称</span>
+        <input id="widget-label" type="text" maxlength="30" placeholder="按钮文字">
+      </label>
+      <label class="field">
+        <span>图标</span>
+        <input id="widget-icon" type="text" maxlength="4" placeholder="emoji">
+      </label>
+      <div class="field">
+        <span>颜色</span>
+        <div class="color-field" id="widget-color-field">
+          <input type="color" class="color-picker" id="widget-color">
+          <span class="color-value" id="widget-color-value">默认配色</span>
+          <button type="button" class="mini-button" id="widget-color-reset">默认</button>
+        </div>
+      </div>
+      <p class="hint">动作配置请在<a class="doc-link" href="/settings#buttons">设置页</a>修改。</p>
+      <div class="dialog-actions">
+        <button value="cancel">取消</button>
+        <button value="ok" class="primary">应用</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="token-dialog">
+    <form method="dialog" id="token-form">
+      <h2>需要访问令牌</h2>
+      <p>请输入设置页中配置的 token。</p>
+      <input id="token-input" type="password" autocomplete="current-password" placeholder="Token">
+      <div class="dialog-actions">
+        <button value="cancel">取消</button>
+        <button value="ok" class="primary">确定</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

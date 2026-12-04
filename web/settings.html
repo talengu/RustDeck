@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <title>RustDeck 设置</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body data-page="settings">
+  <main class="settings">
+    <header class="settings-header">
+      <h1>设置</h1>
+      <a href="/">返回面板</a>
+    </header>
+
+    <form id="settings-form">
+      <section class="card">
+        <h2>服务</h2>
+        <div class="field">
+          <span>本机访问地址</span>
+          <output id="lan-url">—</output>
+        </div>
+        <div class="lan-access">
+          <img id="lan-qr" class="lan-qr" src="/api/network/qr" alt="局域网访问二维码" width="160" height="160">
+          <p class="hint">同一局域网内，用手机相机扫描二维码即可打开控制面板。</p>
+        </div>
+        <label class="field">
+          <span>端口</span>
+          <input id="port" type="number" min="1" max="65535" required>
+        </label>
+        <p class="hint">修改端口后需要重启 rustdeck 才会生效。</p>
+        <label class="field">
+          <span>访问 Token</span>
+          <input id="token" type="text" autocomplete="new-password" placeholder="留空保持不变">
+        </label>
+        <label class="checkbox">
+          <input id="clear-token" type="checkbox">
+          清除 Token（局域网内将不再鉴权）
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>界面</h2>
+        <label class="field">
+          <span>标题</span>
+          <input id="title" type="text" maxlength="40" placeholder="RustDeck">
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>输入</h2>
+        <label class="checkbox">
+          <input id="trackpad-enabled" type="checkbox">
+          启用虚拟触控板（鼠标移动 / 点击 / 滚轮）
+        </label>
+        <p class="hint">关闭后面板将隐藏触控板区域，鼠标控制接口也会拒绝请求。</p>
+        <label class="checkbox">
+          <input id="remote-text-enabled" type="checkbox">
+          启用远程文本输入（网页文字发送到 Mac）
+        </label>
+        <p class="hint">关闭后面板将隐藏远程输入框，文本注入接口也会拒绝请求。</p>
+      </section>
+
+      <section class="card">
+        <h2>OBS 连接</h2>
+        <button type="button" id="obs-scan" class="scan-button">扫描 OBS 二维码</button>
+        <input id="obs-qr-file" type="file" accept="image/*" capture="environment" hidden>
+        <p class="hint">拍摄或选择 OBS「工具 → WebSocket → 连接信息」里的二维码，自动填入下方信息。</p>
+        <label class="checkbox">
+          <input id="obs-enabled" type="checkbox">
+          启用 OBS 控制（obs-websocket）
+        </label>
+        <label class="field">
+          <span>主机</span>
+          <input id="obs-host" type="text" placeholder="127.0.0.1">
+        </label>
+        <label class="field">
+          <span>端口</span>
+          <input id="obs-port" type="number" min="1" max="65535" placeholder="4455">
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="obs-password" type="text" autocomplete="new-password" placeholder="留空保持不变">
+        </label>
+        <label class="checkbox">
+          <input id="clear-obs-password" type="checkbox">
+          清除 OBS 密码
+        </label>
+        <p class="hint">需在 OBS「工具 → WebSocket 服务器设置」中启用服务器，并允许本地连接。</p>
+      </section>
+
+      <section class="card" id="buttons">
+        <div class="card-head">
+          <h2>按钮</h2>
+          <div class="card-head-actions">
+            <a class="doc-link" href="/wiki#buttons" target="_blank" rel="noreferrer">功能说明 →</a>
+            <button type="button" id="add-button">新增</button>
+          </div>
+        </div>
+        <div id="button-editor" class="button-editor"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>插件</h2>
+          <a class="doc-link" href="/wiki#plugins" target="_blank" rel="noreferrer">开发文档 →</a>
+        </div>
+        <ul id="plugin-list" class="plugin-list"></ul>
+        <p class="hint">插件目录：~/Library/Application Support/RustDeck/plugins/（开发时为项目根目录 plugins/）。修改后重启生效。</p>
+      </section>
+
+      <section class="card">
+        <h2>平台能力</h2>
+        <ul id="capabilities" class="capabilities"></ul>
+      </section>
+
+      <p class="hint">按钮、标题、触控板等修改会自动保存；Token 与 OBS 密码需点击「保存」。</p>
+      <div class="actions">
+        <span id="autosave-status" class="autosave-status" aria-live="polite"></span>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </main>
+
+  <dialog id="token-dialog">
+    <form method="dialog" id="token-form">
+      <h2>需要访问令牌</h2>
+      <p>请输入设置页中配置的 token。</p>
+      <input id="token-input" type="password" autocomplete="current-password" placeholder="Token">
+      <div class="dialog-actions">
+        <button value="cancel">取消</button>
+        <button value="ok" class="primary">确定</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="app-options"></datalist>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

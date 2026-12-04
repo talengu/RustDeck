@@ -1,0 +1,65 @@
+# ---------- Rust / Cargo ----------
+/target/
+**/*.rs.bk
+*.pdb
+*.dSYM/
+*.profraw
+*.profdata
+
+# ---------- 构建产物 ----------
+/dist/
+/build/
+*.dmg
+*.app
+*.zip
+*.log
+
+# ---------- 本地配置与敏感信息 ----------
+# 可能包含访问 Token、OBS 密码
+/config.toml
+/config.local.toml
+.env
+.env.*
+!.env.example
+
+# 证书与签名材料
+*.p12
+*.pfx
+*.cer
+*.pem
+*.key
+*.keychain-db
+*.mobileprovision
+
+# ---------- 个人插件脚本 ----------
+# 仅提交内置的 OBS 插件作为示例种子
+/plugins/*.rhai
+!/plugins/obs.rhai
+
+# ---------- macOS ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.VolumeIcon.icns
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+*.swp
+*~
+
+# ---------- 编辑器 / IDE ----------
+.vscode/
+.idea/
+*.iml
+.history/
+
+# ---------- 本地截图与临时文件 ----------
+/.screenshots/
+/tmp/
+*.tmp
+
+# ---------- 自动生成的图标集 ----------
+/assets/AppIcon.iconset/

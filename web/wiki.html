@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RustDeck Wiki</title>
+    <link rel="stylesheet" href="/assets/style.css" />
+  </head>
+  <body class="wiki-page">
+    <header class="wiki-header">
+      <div>
+        <p class="eyebrow">RustDeck</p>
+        <h1>使用与开发 Wiki</h1>
+        <p class="hint">插件开发、按钮能力与配置速查。</p>
+      </div>
+      <nav class="wiki-actions">
+        <a class="doc-link" href="/">控制面板</a>
+        <a class="doc-link" href="/settings">设置</a>
+      </nav>
+    </header>
+
+    <div class="wiki-layout">
+      <aside class="wiki-toc">
+        <a href="#plugins">插件开发</a>
+        <a href="#plugin-dir">目录与加载</a>
+        <a href="#plugin-meta">元数据</a>
+        <a href="#plugin-api">ctx 能力</a>
+        <a href="#plugin-example">示例</a>
+        <a href="#buttons">按钮功能</a>
+        <a href="#button-fields">字段</a>
+        <a href="#button-actions">动作类型</a>
+        <a href="#button-color">颜色与尺寸</a>
+        <a href="#button-widget">长按编辑</a>
+      </aside>
+
+      <main class="wiki-content">
+        <section class="card" id="plugins">
+          <h2>插件开发</h2>
+          <p>
+            插件是放在插件目录下的 <code>.rhai</code> 脚本。RustDeck 启动时扫描并编译，脚本只能通过
+            <code>ctx</code> 调用白名单内的系统能力，不能直接访问文件、网络或进程。
+          </p>
+
+          <h3 id="plugin-dir">目录与加载</h3>
+          <ul>
+            <li>应用版：<code>~/Library/Application Support/RustDeck/plugins/</code></li>
+            <li>开发版：项目根目录 <code>plugins/</code>（或可执行文件同目录的 <code>plugins/</code>）</li>
+            <li>修改脚本后需重启 RustDeck；当前没有热重载。</li>
+          </ul>
+
+          <h3 id="plugin-meta">元数据</h3>
+          <p>文件开头的注释会被解析为插件信息；<code>@id</code> 缺省为文件名去掉扩展名。</p>
+          <pre><code>// @id: obs
+// @name: OBS 控制
+// @version: 1.0.0
+// @description: 控制 OBS 推流、录像、场景、麦克风与摄像头。</code></pre>
+
+          <h3>入口函数</h3>
+          <p>每个入口是一个接受 <code>ctx</code> 的函数，返回值会被忽略；出错会通过 API 返回。</p>
+          <pre><code>fn start_stream(ctx) {
+    ctx.log("开始推流");
+    ctx.obs_start_stream();
+}</code></pre>
+
+          <h3 id="plugin-api">ctx 能力</h3>
+          <table class="wiki-table">
+            <thead>
+              <tr><th>方法</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ctx.log(msg)</code></td><td>写入 RustDeck 日志</td></tr>
+              <tr><td><code>ctx.sleep(ms)</code></td><td>暂停脚本指定毫秒数，单次最多 10 秒</td></tr>
+              <tr><td><code>ctx.volume_set(level)</code></td><td>设置主音量 0–100</td></tr>
+              <tr><td><code>ctx.volume_change(delta)</code></td><td>调整主音量，正负均可</td></tr>
+              <tr><td><code>ctx.volume_mute_toggle()</code></td><td>切换静音</td></tr>
+              <tr><td><code>ctx.media_play_pause()</code></td><td>播放 / 暂停</td></tr>
+              <tr>
+                <td><code>ctx.media_next()</code> / <code>ctx.media_prev()</code> / <code>ctx.media_stop()</code></td>
+                <td>下一首 / 上一首 / 停止</td>
+              </tr>
+              <tr>
+                <td><code>ctx.launch_app(app)</code></td>
+                <td>启动应用；支持显示名、文件名、bundle id 或完整路径</td>
+              </tr>
+              <tr><td><code>ctx.obs_available()</code></td><td>OBS WebSocket 是否可用</td></tr>
+              <tr>
+                <td><code>ctx.obs_start_stream()</code> / <code>ctx.obs_stop_stream()</code></td>
+                <td>开始 / 停止推流</td>
+              </tr>
+              <tr>
+                <td><code>ctx.obs_start_record()</code> / <code>ctx.obs_stop_record()</code></td>
+                <td>开始 / 停止录像</td>
+              </tr>
+              <tr>
+                <td><code>ctx.obs_start_replay_buffer()</code> / <code>ctx.obs_stop_replay_buffer()</code> / <code>ctx.obs_save_replay_buffer()</code></td>
+                <td>回放缓冲启停与保存</td>
+              </tr>
+              <tr><td><code>ctx.obs_set_scene(scene)</code></td><td>切换场景</td></tr>
+              <tr><td><code>ctx.obs_trigger_transition()</code></td><td>触发当前工作室转场</td></tr>
+              <tr><td><code>ctx.obs_set_input_mute(input, muted)</code></td><td>设置输入静音</td></tr>
+              <tr><td><code>ctx.obs_toggle_input_mute(input)</code></td><td>切换输入静音</td></tr>
+              <tr><td><code>ctx.obs_set_input_volume(input, db)</code></td><td>设置输入音量（dB，可为负）</td></tr>
+              <tr>
+                <td><code>ctx.obs_set_source_visible(scene, source, visible)</code></td>
+                <td>设置源显隐</td>
+              </tr>
+              <tr>
+                <td><code>ctx.obs_toggle_source_visible(scene, source)</code></td>
+                <td>切换源显隐</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 id="plugin-basics">脚本基础</h3>
+          <p>
+            Rhai 本身是完整脚本语言：变量、<code>if</code>、<code>for</code>、<code>while</code>、
+            数组、map 和函数都不需要 <code>ctx</code> 前缀；<code>ctx</code> 只用于调用宿主能力。
+          </p>
+          <pre><code>fn scene_with_delay(ctx, name, delay) {
+    ctx.obs_set_scene(name);
+    ctx.sleep(delay);
+}
+
+fn on_press(ctx) {
+    let scenes = ["开场", "游戏", "结束"];
+    for scene in scenes {
+        scene_with_delay(ctx, scene, 500);
+    }
+
+    for i in 0..3 {
+        if i % 2 == 0 {
+            ctx.log("偶数：" + i);
+        } else {
+            ctx.log("奇数：" + i);
+        }
+    }
+
+    let n = 0;
+    while n &lt; 3 {
+        n += 1;
+        if n == 2 { continue; }
+        ctx.log("n = " + n);
+    }
+
+    let config = #{ scene: "游戏", delay: 300 };
+    ctx.obs_set_scene(config.scene);
+    ctx.sleep(config.delay);
+}</code></pre>
+          <ul>
+            <li><code>0..3</code> 是左闭右开区间，循环 0、1、2 三次；支持 <code>break</code> / <code>continue</code>。</li>
+            <li><code>ctx.sleep(ms)</code> 会暂停当前插件调用，单次最多 10 秒，不消耗沙箱操作数。</li>
+            <li>循环次数受 10 万操作数限制，可用来防止死循环。</li>
+            <li>辅助函数可以接收 <code>ctx</code>，把常用动作封装成可复用函数。</li>
+          </ul>
+
+          <h3>安全与资源限制</h3>
+          <ul>
+            <li>最多 10 万次操作；字符串 4096 字符；数组 256 项；map 64 项；调用层级 16。</li>
+            <li>单次 <code>ctx.sleep</code> 最多 10 秒。</li>
+            <li>脚本没有文件、网络、进程访问权限。</li>
+          </ul>
+
+          <h3 id="plugin-example">完整示例</h3>
+          <pre><code>// @id: meeting
+// @name: 会议模式
+// @version: 1.0.0
+// @description: 一键进入会议状态。
+
+fn start(ctx) {
+    ctx.volume_set(20);
+    ctx.obs_set_scene("会议");
+    ctx.obs_set_input_mute("麦克风/Aux", false);
+}
+
+fn end(ctx) {
+    ctx.obs_set_input_mute("麦克风/Aux", true);
+    ctx.volume_set(45);
+}</code></pre>
+
+          <h3>绑定到按钮</h3>
+          <p>在设置页新增按钮，类型选择「插件」，填插件 ID 与入口名；或直接编辑配置。插件按钮与普通按钮共用字段和风格：</p>
+          <pre><code>[[buttons]]
+id = "meeting_start"
+label = "开始会议"
+icon = "🎙"
+color = "#f0a35e"
+size = "large"
+action = { type = "plugin", plugin_id = "meeting", entry = "start" }</code></pre>
+          <p>
+            字段说明见 <a href="#button-fields">按钮字段</a>，颜色与尺寸见
+            <a href="#button-color">颜色与尺寸</a>；长按面板按钮也可直接调整外观、大小和顺序。
+          </p>
+
+          <h3>调试</h3>
+          <ul>
+            <li><code>GET /api/plugins</code> 查看已加载插件与入口。</li>
+            <li><code>POST /api/plugins/{id}/run</code>，请求体 <code>{"entry":"start"}</code>，可直接触发。</li>
+          </ul>
+        </section>
+
+        <section class="card" id="buttons">
+          <h2>按钮功能</h2>
+          <p>控制面板的每个按钮由一条配置描述，可以组合音量、媒体、插件、启动应用、按键与鼠标操作。</p>
+
+          <h3 id="button-fields">字段</h3>
+          <table class="wiki-table">
+            <thead>
+              <tr><th>字段</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>id</code></td><td>唯一标识，不能重复</td></tr>
+              <tr><td><code>label</code></td><td>按钮文字</td></tr>
+              <tr><td><code>icon</code></td><td>图标（emoji 或短文本，可空）</td></tr>
+              <tr><td><code>color</code></td><td>强调色 <code>#RRGGBB</code>；留空使用默认配色</td></tr>
+              <tr><td><code>size</code></td><td>尺寸：<code>small</code> / <code>medium</code> / <code>large</code>，默认 <code>medium</code></td></tr>
+              <tr><td><code>visible</code></td><td>是否在控制面板显示，默认 <code>true</code>；<code>false</code> 只隐藏、不删除</td></tr>
+              <tr><td><code>action</code></td><td>动作对象，<code>type</code> 决定能力</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="button-actions">动作类型</h3>
+          <table class="wiki-table">
+            <thead>
+              <tr><th>type</th><th>参数</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>volume_set</code></td><td><code>{ level: 0..100 }</code></td><td>设置主音量</td></tr>
+              <tr><td><code>volume_change</code></td><td><code>{ delta: -100..100 }</code></td><td>调整主音量</td></tr>
+              <tr><td><code>volume_mute_toggle</code></td><td><code>{}</code></td><td>切换静音</td></tr>
+              <tr>
+                <td><code>media</code></td>
+                <td><code>{ command: "play_pause" | "next" | "prev" | "stop" }</code></td>
+                <td>媒体控制</td>
+              </tr>
+              <tr><td><code>plugin</code></td><td><code>{ plugin_id, entry }</code></td><td>运行 Rhai 插件入口</td></tr>
+              <tr><td><code>launch_app</code></td><td><code>{ app: "VidHub" }</code></td><td>启动已安装应用；支持显示名、文件名、bundle id 或完整路径，设置页会列出已检测到的应用</td></tr>
+              <tr><td><code>send_key</code></td><td><code>{ key: "cmd+shift+f" }</code></td><td>向当前前台应用发送单键或组合键</td></tr>
+              <tr>
+                <td><code>pointer_click</code></td>
+                <td><code>{ button: "left" | "right" | "double" }</code></td>
+                <td>在当前鼠标位置点击</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>按键与组合键</h3>
+          <p>
+            单键：<code>space</code>、<code>return</code>/<code>enter</code>、<code>esc</code>、<code>tab</code>、<code>backspace</code>、<code>left</code>/<code>right</code>/<code>up</code>/<code>down</code>、<code>home</code>/<code>end</code>、<code>pageup</code>/<code>pagedown</code>、<code>f1</code>–<code>f12</code>、<code>a</code>–<code>z</code>、<code>0</code>–<code>9</code>、<code>,</code> <code>.</code> <code>/</code> <code>;</code> <code>'</code> <code>[</code> <code>]</code> <code>-</code> <code>=</code> <code>`</code> <code>\</code>。
+          </p>
+          <p>
+            组合键用 <code>+</code> 连接，修饰键支持 <code>cmd</code>/<code>⌘</code>、<code>shift</code>/<code>⇧</code>、<code>ctrl</code>/<code>⌃</code>、<code>alt</code>/<code>option</code>/<code>⌥</code>、<code>fn</code>。
+          </p>
+          <pre><code>cmd+shift+f      // 例如播放器的「Now Playing」
+ctrl+alt+left    // 切换桌面
+cmd+comma        // 打开设置（也可写 cmd+,）
+⇧⌘F              // 紧凑写法
+cmd shift p      // 空格分隔也支持</code></pre>
+          <p>按键发送到 Mac 当前前台应用。可先做一个「启动应用」按钮，把播放器切到前台，再用空格/左右箭头或组合键控制。应用需已安装在本机；名称不确定时，在设置页从已检测到的应用中选择，或填写完整路径。</p>
+
+          <h3 id="button-color">颜色与尺寸</h3>
+          <p>在设置页按钮编辑器里使用颜色选择器，或用「默认」清除。颜色会用作按钮描边、图标与背景微光；留空时保持默认深色风格。</p>
+          <p>尺寸可选「小 / 中 / 大」：小号更紧凑，大号在宽屏上占两列、图标更大，适合高频操作。</p>
+          <pre><code>{
+  "id": "vidhub_pause",
+  "label": "暂停",
+  "icon": "⏯",
+  "color": "#f0a35e",
+  "size": "large",
+  "action": { "type": "send_key", "key": "space" }
+}</code></pre>
+
+          <h3 id="button-widget">长按编辑</h3>
+          <p>控制面板的按钮像桌面小组件一样操作：</p>
+          <ul>
+            <li><strong>进入编辑</strong>：长按（约 0.45 秒）任意按钮，出现底部工具栏。</li>
+            <li><strong>移动</strong>：编辑模式下直接拖动按钮到目标位置，松手即保存新顺序。</li>
+            <li><strong>变大变小</strong>：点击工具栏的小 / 中 / 大，立即切换尺寸。</li>
+            <li><strong>编辑外观</strong>：点击「编辑」修改名称、图标与颜色；动作仍在设置页配置。</li>
+            <li><strong>删除</strong>：点击「删除」并确认，按钮会从配置中移除。</li>
+            <li><strong>隐藏</strong>：在设置页取消按钮条目的「显示」，配置会保留，但控制面板不再显示它。</li>
+            <li>点击工具栏「完成」或编辑区域外任意位置退出；桌面端仍可直接拖动按钮排序。</li>
+          </ul>
+
+          <h3>状态与排序</h3>
+          <ul>
+            <li>OBS 相关按钮会显示常驻状态（推流中/未推流、录制中、麦克风开/静音、摄像头开/关）。</li>
+            <li>设置页关闭 OBS 控制后，面板隐藏 OBS 按钮；关闭虚拟触控板后，面板隐藏触控板区域。</li>
+            <li>设置页按钮按动作自动分类（音量 / 媒体 / OBS / 应用等），平时折叠成一行，展开后编辑。</li>
+            <li>取消按钮条目的「显示」只会隐藏，不会删除配置；重新勾选即可恢复。</li>
+            <li>设置页修改按钮、标题、触控板等会自动保存并立即同步到面板；Token 与 OBS 密码需点击「保存」。</li>
+            <li>面板按钮可拖动排序，顺序会自动保存；长按还可调整尺寸与删除。</li>
+          </ul>
+
+          <h3>权限</h3>
+          <p>
+            <code>send_key</code>、<code>pointer_click</code>、虚拟触控板需要 macOS「辅助功能」权限；<code>launch_app</code>
+            与音量/媒体/OBS 不需要。
+          </p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
