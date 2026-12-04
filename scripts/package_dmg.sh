@@ -36,6 +36,11 @@ hdiutil create \
 
 rm -rf "$STAGE"
 
+# 稳定文件名，便于 README 使用 releases/latest/download/RustDeck.dmg 固定直链
+STABLE="dist/${APP_NAME}.dmg"
+cp "$DMG" "$STABLE"
+
 echo
 echo "完成：$ROOT/$DMG"
+echo "稳定：$ROOT/$STABLE"
 echo "挂载预览：open \"$ROOT/$DMG\""

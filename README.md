@@ -6,6 +6,26 @@ RustDeck 是一个用 **Rust 内核 + 原生 Web 前端** 打造的远程控制�
 
 一个二进制，内嵌全部前端资源，启动即用。
 
+<p align="center">
+  <img src="docs/screenshots/panel.png" width="320" alt="RustDeck 控制面板">
+  <img src="docs/screenshots/settings.png" width="520" alt="RustDeck 设置页">
+</p>
+<p align="center"><sub>控制面板 · 设置页：分组、折叠、显示开关与实时状态</sub></p>
+
+## 下载
+
+<p align="center">
+  <a href="https://github.com/talengu/RustDeck/releases/latest">
+    <img src="https://img.shields.io/badge/下载-RustDeck%20DMG-4f9cf9?style=for-the-badge&logo=apple&logoColor=white" alt="下载 RustDeck DMG">
+  </a>
+</p>
+
+- [最新 Release](https://github.com/talengu/RustDeck/releases/latest)
+- 直接下载：[RustDeck.dmg](https://github.com/talengu/RustDeck/releases/latest/download/RustDeck.dmg)
+- 如果直链暂不可用，请在 Release 页面选择 `RustDeck-*.dmg`。
+
+> 新版 Release 会同时提供稳定文件名 `RustDeck.dmg` 与带版本号的 `RustDeck-x.y.z.dmg`。
+
 ---
 
 ## 为什么是 RustDeck
@@ -136,7 +156,7 @@ git push -u origin main
 工作流位于 [`.github/workflows/build-dmg.yml`](.github/workflows/build-dmg.yml)。
 
 - **push 到 `main`**：运行测试并构建 DMG，可在 Actions 运行记录中下载 `RustDeck-dmg` 产物。
-- **推送 `v*` 标签**：自动创建 GitHub Release，并附上 DMG。
+- **推送 `v*` 标签**：自动创建 GitHub Release，附上带版本号的 DMG 和稳定文件名 `RustDeck.dmg`。
 - **手动运行**：Actions →「构建 macOS DMG」→ Run workflow。
 - CI 使用 `macos-latest`（Apple Silicon），产物为 arm64 DMG。
 - 工作流会校验标签版本与 `Cargo.toml` 的 `version` 是否一致。
