@@ -166,8 +166,8 @@ git push -u origin main
 ```bash
 # 1. 修改 Cargo.toml 中的 version
 # 2. 提交后打标签并推送
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 CI 环境没有本地自签名证书，`package_macos.sh` 会自动回退到 ad-hoc 签名。
