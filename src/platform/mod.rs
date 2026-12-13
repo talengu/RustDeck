@@ -8,6 +8,12 @@ pub mod mock;
 #[cfg(target_os = "macos")]
 pub mod macos;
 
+#[cfg(target_os = "windows")]
+pub mod windows;
+
+#[cfg(target_os = "linux")]
+pub mod linux;
+
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct NowPlaying {
     pub title: String,
@@ -146,7 +152,39 @@ fn native_platform() -> Platform {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "windows")]
+fn native_platform() -> Platform {
+    let backend = Arc::new(windows::WinBackend::new());
+    Platform {
+        audio: backend.clone(),
+        media: backend.clone(),
+        input: backend,
+        capabilities: Capabilities {
+            platform: "windows",
+            master_volume: true,
+            app_volume: false,
+            now_playing: false,
+            media: true,
+            pointer: true,
+            keyboard: true,
+            app_launch: true,
+        },
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn native_platform() -> Platform {
+    let backend = Arc::new(linux::LinuxBackend::new());
+    let capabilities = backend.capabilities();
+    Platform {
+        audio: backend.clone(),
+        media: backend.clone(),
+        input: backend,
+        capabilities,
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 fn native_platform() -> Platform {
     tracing::warn!("native backend is not implemented on this platform, using mock");
     mock_platform()

@@ -1040,7 +1040,7 @@
       }
       return installedApps.length
         ? "未匹配到已安装应用，将按名称或路径尝试启动"
-        : "未检测到已安装应用，请填写 .app 的完整路径";
+        : "未检测到已安装应用，请填写应用的完整路径";
     };
 
     const appOptions = $("#app-options");
@@ -1048,7 +1048,7 @@
       appOptions.innerHTML = "";
       for (const app of installedApps) {
         const option = document.createElement("option");
-        // 优先显示 Info.plist 里的显示名（如 VidHub），路径作为补充说明
+        // 优先显示应用显示名（Windows 为开始菜单快捷方式名，Linux 为桌面入口名），路径作为补充说明
         option.value = app.display_name || app.name;
         option.label =
           app.display_name && app.display_name !== app.name
@@ -1599,7 +1599,7 @@
             hint(
               installedApps.length
                 ? `已检测到 ${installedApps.length} 个应用，支持显示名、文件名或完整路径`
-                : "未检测到已安装应用，请填写 .app 的完整路径",
+                : "未检测到已安装应用，请填写应用的完整路径",
             ),
           ];
         }
@@ -1610,7 +1610,7 @@
               input(action.key, (value) => (action.key = value), "text", "cmd+shift+f"),
             ),
             hint(
-              "单键：space、left、f1、a–z；组合键：cmd+shift+f、ctrl+alt+left，也支持 ⇧⌘F",
+              "单键：space、left、f1、a–z；组合键：ctrl+shift+f、ctrl+alt+left。macOS 可用 cmd/⌘，Windows/Linux 的 cmd 会映射为 Win/Super 键",
             ),
           ];
         case "pointer_click":

@@ -1,8 +1,8 @@
 # RustDeck
 
-> 用一块网页，掌控你的整台 Mac。
+> 用一块网页，掌控你的整台电脑。
 
-RustDeck 是一个用 **Rust 内核 + 原生 Web 前端** 打造的远程控制台。手机、平板、另一台电脑打开浏览器，就能控制音量和媒体、驱动 OBS 直播、模拟触控板与键盘、一键启动应用——无需安装任何客户端，也无需 Node 或额外运行时。
+RustDeck 是一个用 **Rust 内核 + 原生 Web 前端** 打造的远程控制台。手机、平板、另一台电脑打开浏览器，就能控制 macOS、Windows 或 Linux 主机的音量和媒体、驱动 OBS 直播、模拟触控板与键盘、一键启动应用——无需安装任何客户端，也无需 Node 或额外运行时。
 
 一个二进制，内嵌全部前端资源，启动即用。
 
@@ -21,16 +21,18 @@ RustDeck 是一个用 **Rust 内核 + 原生 Web 前端** 打造的远程控制�
 </p>
 
 - [最新 Release](https://github.com/talengu/RustDeck/releases/latest)
-- 直接下载：[RustDeck.dmg](https://github.com/talengu/RustDeck/releases/latest/download/RustDeck.dmg)
-- 如果直链暂不可用，请在 Release 页面选择 `RustDeck-*.dmg`。
+- macOS 直接下载：[RustDeck.dmg](https://github.com/talengu/RustDeck/releases/latest/download/RustDeck.dmg)
+- Windows 直接下载：[rustdeck.exe](https://github.com/talengu/RustDeck/releases/latest/download/rustdeck.exe)
+- Linux 直接下载：[rustdeck](https://github.com/talengu/RustDeck/releases/latest/download/rustdeck)
+- 如果直链暂不可用，请在 Release 页面选择对应文件。
 
-> 新版 Release 会同时提供稳定文件名 `RustDeck.dmg` 与带版本号的 `RustDeck-x.y.z.dmg`。
+> 新版 Release 会同时提供稳定文件名 `RustDeck.dmg` 与带版本号的 `RustDeck-x.y.z.dmg`；Windows exe 与 Linux 二进制由 CI 构建。
 
 ---
 
 ## 为什么是 RustDeck
 
-- **真·系统级控制**：不是模拟界面，而是直接操控 macOS 的音量、媒体播放与鼠标键盘。
+- **真·系统级控制**：不是模拟界面，而是直接操控系统音量、媒体播放与鼠标键盘（macOS / Windows / Linux）。
 - **零客户端**：任何有浏览器的设备都能用，局域网扫码即连。
 - **单文件分发**：Rust 编译产物内嵌前端，拷走一个二进制就能跑。
 - **可编程**：内置 Rhai 脚本插件，直播流程、快捷动作都能自定义。
@@ -114,6 +116,62 @@ macOS 下启动后，菜单栏会出现 **RustDeck** 图标：● 运行中、�
 - 想在其它平台体验界面，可用模拟后端：`RUSTDECK_BACKEND=mock cargo run`
 - 配置文件：命令行运行时在可执行文件同目录；打包为 `.app` 后位于 `~/Library/Application Support/RustDeck/`。均可在设置页修改。
 
+### Windows
+
+Windows 10/11 原生后端支持：
+
+- 主音量与静音（需要系统存在默认音频输出设备）
+- 系统媒体键：播放/暂停、上一首、下一首、停止
+- 鼠标移动/点击/滚轮、键盘组合键、远程文本输入
+- 通过 ShellExecute 启动应用，并自动发现开始菜单应用
+
+```powershell
+cargo build --release
+.\target\release\rustdeck.exe
+```
+
+打开 <http://127.0.0.1:8765>。配置文件 `config.toml` 位于 exe 同目录。
+
+也可以在 macOS / Linux 交叉编译（需要 `mingw-w64`）：
+
+```bash
+cargo build --release --target x86_64-pc-windows-gnu
+```
+
+当前 Windows 暂不支持应用级音量、当前播放信息与菜单栏/托盘；没有默认音频设备时，音量接口会返回明确的错误。GitHub Actions 会自动构建 `rustdeck.exe`。
+
+> Windows 版本暂未代码签名，首次运行如遇 SmartScreen，请选择「更多信息 → 仍要运行」。
+
+### Linux（Debian / Ubuntu 等）
+
+Linux 原生后端通过系统自带命令行工具工作，先按需安装：
+
+```bash
+# 音量（PipeWire 用户装 pipewire-bin 即可提供 pactl；纯 WirePlumber 也可用 wpctl）
+sudo apt install pulseaudio-utils
+# 媒体控制与当前播放信息
+sudo apt install playerctl
+# X11 会话的鼠标/键盘注入
+sudo apt install xdotool
+# Wayland 会话的输入注入（需要 /dev/uinput 权限）
+sudo apt install ydotool
+```
+
+然后构建并运行：
+
+```bash
+cargo build --release
+./target/release/rustdeck
+```
+
+打开 <http://127.0.0.1:8765>。
+
+- 能力按环境自动检测：缺少 `pactl`/`wpctl` 时音量按钮禁用，缺少 `playerctl` 时回退发送 XF86 媒体键，缺少 `xdotool`/`ydotool` 时触控板与键盘按钮禁用。
+- 应用列表来自 `.desktop` 桌面入口（含 Flatpak / Snap），启动优先走 `gio launch`。
+- 配置文件默认在可执行文件同目录；该目录不可写时使用 `~/.config/rustdeck/config.toml`。
+- Wayland 下的滚轮暂不支持；远程文本输入依赖 `xdotool`（X11）或 `ydotool`。
+- 暂不支持应用级音量与托盘图标。
+
 ### 连接 OBS
 
 1. OBS → 工具 → WebSocket 服务器设置 → 启用服务器，记下端口与密码。
@@ -153,9 +211,12 @@ git push -u origin main
 
 ## GitHub Actions 自动构建
 
-工作流位于 [`.github/workflows/build-dmg.yml`](.github/workflows/build-dmg.yml)。
+工作流位于 [`.github/workflows/build-dmg.yml`](.github/workflows/build-dmg.yml)、
+[`build-windows.yml`](.github/workflows/build-windows.yml) 与
+[`build-linux.yml`](.github/workflows/build-linux.yml)。
 
 - **push 到 `main`**：运行测试并构建 DMG，可在 Actions 运行记录中下载 `RustDeck-dmg` 产物。
+- **Windows / Linux 工作流**：同样在 push 与 tag 时构建 `rustdeck.exe` 与 `rustdeck` 二进制。
 - **推送 `v*` 标签**：自动创建 GitHub Release，附上带版本号的 DMG 和稳定文件名 `RustDeck.dmg`。
 - **手动运行**：Actions →「构建 macOS DMG」→ Run workflow。
 - CI 使用 `macos-latest`（Apple Silicon），产物为 arm64 DMG。
@@ -189,8 +250,12 @@ CI 环境没有本地自签名证书，`package_macos.sh` 会自动回退到 ad-
 | 插件 | Rhai 脚本、沙箱、多入口、按钮绑定 |
 | 面板 | 自定义按钮、颜色风格、三档尺寸、长按编辑、拖动排序、状态常驻、能力联动 |
 | 文档 | 内置 Wiki：插件开发与按钮功能（`/wiki`） |
-| 菜单栏 | 运行状态、启动/关闭 Web、打开面板、退出 |
+| 菜单栏（macOS） | 运行状态、启动/关闭 Web、打开面板、退出 |
+| 平台 | macOS 完整支持；Windows 支持音量、媒体键、鼠标/键盘/文本、启动应用；Linux 支持音量、媒体（含播放信息）、输入与应用启动；其它平台回退 mock |
 | 安全 | 可选 Token 鉴权、WebSocket 鉴权 |
+
+> Windows 版暂不含应用级音量、当前播放信息与菜单栏/托盘；音量需要系统存在默认音频输出设备。
+> Linux 版暂不含应用级音量与托盘；Wayland 会话的滚轮暂不支持。
 
 ---
 
@@ -231,7 +296,7 @@ src/
   config.rs          TOML 配置与按钮动作模型
   state.rs           共享应用状态
   events.rs          实时事件与状态快照
-  platform/          平台抽象：mock / macOS 原生实现
+  platform/          平台抽象：mock / macOS / Windows / Linux 原生实现
   web/               Axum 路由、REST API、鉴权、WebSocket
   plugin.rs          Rhai 插件引擎与沙箱
   obs.rs             OBS WebSocket 客户端、二维码解析
@@ -239,7 +304,7 @@ web/                 原生 HTML/CSS/JS 前端（编译期内嵌）
 plugins/             Rhai 插件脚本与开发文档
 scripts/             macOS 打包与 DMG 脚本
 assets/              应用图标与安装说明
-.github/workflows/   GitHub Actions：自动测试并构建 DMG
+.github/workflows/   GitHub Actions：自动测试、构建 DMG、Windows exe 与 Linux 二进制
 ```
 
 ## 路线图
@@ -248,9 +313,12 @@ assets/              应用图标与安装说明
 - [x] Rhai 插件与 OBS 集成
 - [x] 扫码配置、按钮状态与拖动排序
 - [x] 虚拟触控板、按键与应用启动、远程文本输入
-- [ ] Windows / Linux 原生后端
+- [x] Windows 原生后端：音量、媒体键、输入、启动应用
+- [x] Linux 原生后端：PulseAudio/PipeWire 音量、playerctl 媒体、X11/Wayland 输入、桌面入口启动
+- [ ] Windows 托盘、应用级音量与当前播放信息
+- [ ] Linux 托盘、应用级音量与 Wayland 滚轮
 - [ ] 更多设备与自动化场景
 
 ---
 
-**RustDeck** —— 把整台 Mac，装进一块网页里。
+**RustDeck** —— 把整台电脑，装进一块网页里。

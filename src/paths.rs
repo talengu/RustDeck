@@ -21,10 +21,41 @@ pub fn default_config_path() -> PathBuf {
     if is_bundled() {
         return data_dir().join("config.toml");
     }
-    std::env::current_exe()
+
+    let exe_dir = std::env::current_exe()
         .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join("config.toml")))
+        .and_then(|exe| exe.parent().map(Path::to_path_buf));
+
+    // Linux 上二进制可能装在 /usr/bin 等只读目录，此时改写到 XDG 配置目录。
+    #[cfg(target_os = "linux")]
+    if let Some(dir) = exe_dir.as_deref() {
+        if !dir_is_writable(dir) {
+            return config_home().join("rustdeck").join("config.toml");
+        }
+    }
+
+    exe_dir
+        .map(|dir| dir.join("config.toml"))
         .unwrap_or_else(|| PathBuf::from("config.toml"))
+}
+
+#[cfg(target_os = "linux")]
+fn config_home() -> PathBuf {
+    if let Some(dir) = std::env::var_os("XDG_CONFIG_HOME") {
+        return PathBuf::from(dir);
+    }
+    std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join(".config")
+}
+
+#[cfg(target_os = "linux")]
+fn dir_is_writable(dir: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::metadata(dir)
+        .map(|meta| meta.permissions().mode() & 0o222 != 0)
+        .unwrap_or(false)
 }
 
 /// 插件目录：bundle 模式下使用数据目录，首次从 `Contents/Resources/plugins` 复制种子脚本。
